@@ -18,6 +18,9 @@ wait_done() {
   echo "timeout waiting for server"; tail -80 "$log"; return 1
 }
 
+# drop any stale spawn datapack before the first boot
+rm -rf world/datapacks/spawnbuild
+
 # ---------- first boot: generate world and default plugin configs ----------
 echo "=== boot 1: generating world ==="
 printf 'eula=true\n' > eula.txt
@@ -31,7 +34,6 @@ grep -E "ERROR|Could not load|Exception" boot1.log | tail -20 || true
 
 # ---------- generate and install the spawn datapack ----------
 node tools/gen-spawn.js datapack
-rm -rf world/datapacks/spawnbuild
 mkdir -p world/datapacks
 cp -r datapack world/datapacks/spawnbuild
 
@@ -69,12 +71,12 @@ BOOT_PID=$!
 wait_done boot2.log "$BOOT_PID"
 {
   printf 'function spawnbuild:build\n'
-  sleep 4
+  sleep 8
   printf 'setworldspawn 0 74 0\n'
   sleep 1
-  printf 'gamerule spawnRadius 3\n'
+  printf 'execute if block 0 73 0 minecraft:sea_lantern run say SPAWN_CENTER_OK\n'
   sleep 1
-  printf 'execute if block 0 73 0 minecraft:sea_lantern run say SPAWN_OK\n'
+  printf 'execute if block 6 79 31 minecraft:sea_lantern run say SPAWN_GATE_OK\n'
   sleep 1
   printf 'rg info -w world spawn\n'
   sleep 1
@@ -84,9 +86,11 @@ wait_done boot2.log "$BOOT_PID"
 } >&"${SRV[1]}"
 for i in $(seq 1 180); do kill -0 "$BOOT_PID" 2>/dev/null || break; sleep 1; done
 echo "=== boot 2 done ==="
-grep -E "ERROR|Exception|Done \(|SPAWN_OK|Loaded [0-9]+ commands|spawnbuild|spawn|Region" boot2.log | tail -40 || true
-if ! grep -q "SPAWN_OK" boot2.log; then
-  echo "spawn build failed"; tail -60 boot2.log; exit 1
+grep -E "SPAWN_CENTER_OK|SPAWN_GATE_OK|Region:|Flags:|set the world spawn|Running function|Loaded [0-9]+ commands" boot2.log | tail -20 || true
+if ! grep -q "SPAWN_CENTER_OK" boot2.log || ! grep -q "SPAWN_GATE_OK" boot2.log; then
+  echo "spawn build failed; command output:"
+  grep -nE "<--|Unknown|not loaded|Invalid|Failed|error|Error|Running function|spawnbuild|fill |setblock " boot2.log | tail -60 || true
+  exit 1
 fi
 # keep logs out of the repository
 rm -f boot1.log boot2.log
