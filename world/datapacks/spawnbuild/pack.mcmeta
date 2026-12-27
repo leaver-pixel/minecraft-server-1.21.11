@@ -1,10 +1,13 @@
 {
   "pack": {
-    "pack_format": 94,
-    "supported_formats": {
-      "min_inclusive": 40,
-      "max_inclusive": 200
-    },
-    "description": "Spawn plaza builder"
+    "description": "Spawn plaza builder",
+    "min_format": [
+      94,
+      1
+    ],
+    "max_format": [
+      94,
+      1
+    ]
   }
 }

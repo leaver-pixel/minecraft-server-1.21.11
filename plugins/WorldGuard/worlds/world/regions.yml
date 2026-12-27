@@ -1,0 +1,22 @@
+regions:
+  spawn:
+    type: cuboid
+    min: {x: -34.0, y: 40.0, z: -34.0}
+    max: {x: 34.0, y: 130.0, z: 34.0}
+    priority: 100
+    flags:
+      build: deny
+      pvp: deny
+      mob-spawning: deny
+      creeper-explosion: deny
+      tnt: deny
+      fire-spread: deny
+      lava-fire: deny
+      lava-flow: deny
+      water-flow: deny
+    owners:
+      unique-ids: []
+      players: []
+    members:
+      unique-ids: []
+      players: []
