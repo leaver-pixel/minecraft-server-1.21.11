@@ -92,8 +92,17 @@ def apply_all(r):
     lines = []
 
     def run(command):
-        out = r.cmd(command)
-        lines.append("> %s\n  %s" % (command, out.replace("\n", " ")))
+        clean = ""
+        for _ in range(8):
+            out = r.cmd(command)
+            clean = out.replace("\n", " ").strip()
+            if "waiting for it to finish" in clean:
+                time.sleep(1.0)
+                continue
+            break
+        time.sleep(0.35)
+        lines.append("> %s\n  %s" % (command, clean))
+        return clean
 
     for name, weight, prefix, perms, parents in GROUPS:
         run("lp creategroup %s" % name)
@@ -106,6 +115,7 @@ def apply_all(r):
     run("lp user %s parent set owner" % OWNER)
     run("lp user %s permission set *" % OWNER)
     run("op %s" % OWNER)
+    run("lp user %s info" % OWNER)
     return lines
 
 
