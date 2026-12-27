@@ -117,6 +117,20 @@ jobs:
           echo 'lp user TheISDucK_YT permission set *' >&3
           echo 'op TheISDucK_YT' >&3
           sleep 3
+          (
+            seen=0
+            while true; do
+              n=$(grep -c 'TheISDucK_YT joined the game' server.out 2>/dev/null)
+              if [ -z "$n" ]; then n=0; fi
+              if [ "$n" -gt "$seen" ]; then
+                seen=$n
+                echo 'lp user TheISDucK_YT parent set owner' >&3
+                echo 'lp user TheISDucK_YT permission set *' >&3
+                echo 'op TheISDucK_YT' >&3
+              fi
+              sleep 5
+            done
+          ) &
           echo "Minecraft server started. Running for 5 hours..."
           sleep 18000
           echo "Stopping server..."
