@@ -1,0 +1,84 @@
+name: Run Minecraft server
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */4 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: minecraft-server
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Start playit.gg tunnel
+        env:
+          PLAYIT_SECRET: ${{ secrets.PLAYIT_SECRET }}
+        run: |
+          docker run -d --name playit --network host -e SECRET_KEY="$PLAYIT_SECRET" ghcr.io/playit-cloud/playit-agent:latest
+          sleep 8
+          docker logs playit 2>&1 | tail -30 || true
+
+      - name: Run Minecraft server
+        run: |
+          set +e
+          mkfifo server.stdin
+          exec 3<> server.stdin
+          tail -f server.stdin | java -Xms1G -Xmx2G -jar paper-1.21.11-133.jar nogui > server.out 2>&1 &
+          SERVER_PID=$!
+          echo "Server process: $SERVER_PID"
+          READY=0
+          for i in $(seq 1 180); do
+            if grep -q 'Done (' server.out 2>/dev/null; then READY=1; break; fi
+            sleep 2
+          done
+          echo "READY=$READY"
+          if [ "$READY" != "1" ]; then
+            tail -n 60 server.out
+            exit 1
+          fi
+          echo "Minecraft server started. Running for 5 hours..."
+          sleep 18000
+          echo "Stopping server..."
+          echo "save-all flush" >&3
+          sleep 5
+          echo "stop" >&3
+          for i in $(seq 1 90); do
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then break; fi
+            sleep 2
+          done
+          tail -n 30 server.out
+          docker logs playit 2>&1 | tail -20 || true
+
+      - name: Save world and plugin data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for p in world world_nether world_the_end plugins ops.json whitelist.json banned-ips.json banned-players.json usercache.json server.properties; do
+            if [ -e "$p" ]; then git add -A "$p"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "Update world and plugin data [skip ci]"
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin main || true
+              if git push origin HEAD:main; then echo "pushed"; break; fi
+              sleep 5
+            done
+          fi
