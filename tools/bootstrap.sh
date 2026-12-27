@@ -21,10 +21,12 @@ wait_done() {
 echo "=== boot 1: generating world ==="
 printf 'eula=true\n' > eula.txt
 coproc SRV { exec java $MEM -jar "$JAR" nogui > boot1.log 2>&1; }
-wait_done boot1.log "$SRV_PID"
+BOOT_PID=$!
+wait_done boot1.log "$BOOT_PID"
 printf 'stop\n' >&"${SRV[1]}"
-for i in $(seq 1 180); do kill -0 "$SRV_PID" 2>/dev/null || break; sleep 1; done
+for i in $(seq 1 180); do kill -0 "$BOOT_PID" 2>/dev/null || break; sleep 1; done
 echo "=== boot 1 done ==="
+grep -E "ERROR|Could not load|Exception" boot1.log | tail -20 || true
 
 # ---------- generate and install the spawn datapack ----------
 node tools/gen-spawn.js datapack
@@ -34,7 +36,8 @@ cp -r datapack world/datapacks/spawnbuild
 # ---------- second boot: build the spawn and set the world spawn ----------
 echo "=== boot 2: building spawn ==="
 coproc SRV { exec java $MEM -jar "$JAR" nogui > boot2.log 2>&1; }
-wait_done boot2.log "$SRV_PID"
+BOOT_PID=$!
+wait_done boot2.log "$BOOT_PID"
 {
   printf 'function spawnbuild:build\n'
   sleep 4
@@ -46,7 +49,9 @@ wait_done boot2.log "$SRV_PID"
   sleep 4
   printf 'stop\n'
 } >&"${SRV[1]}"
-for i in $(seq 1 180); do kill -0 "$SRV_PID" 2>/dev/null || break; sleep 1; done
+for i in $(seq 1 180); do kill -0 "$BOOT_PID" 2>/dev/null || break; sleep 1; done
 echo "=== boot 2 done ==="
-grep -E "ERROR|Exception|Done \(" boot2.log | tail -30 || true
-rm -rf boot1.log boot2.log datapack
+grep -E "ERROR|Exception|Done \(|Loaded [0-9]+ commands|spawnbuild" boot2.log | tail -30 || true
+# keep logs out of the repository
+rm -f boot1.log boot2.log
+rm -rf datapack
