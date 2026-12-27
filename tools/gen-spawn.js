@@ -7,9 +7,9 @@ const outDir = path.join(outRoot, 'data', 'spawnbuild', 'function');
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(path.join(outRoot, 'pack.mcmeta'), JSON.stringify({
   pack: {
-    pack_format: 94,
-    supported_formats: { min_inclusive: 40, max_inclusive: 200 },
-    description: 'Spawn plaza builder'
+    description: 'Spawn plaza builder',
+    min_format: [94, 1],
+    max_format: [94, 1]
   }
 }, null, 2) + '\n');
 
