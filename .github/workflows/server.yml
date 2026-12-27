@@ -68,69 +68,7 @@ jobs:
             tail -n 60 server.out
             exit 1
           fi
-          echo 'lp creategroup owner' >&3
-          echo 'lp group owner permission set *' >&3
-          echo 'lp group owner meta setprefix 100 &c&lOWNER &r' >&3
-          echo 'lp creategroup admin' >&3
-          echo 'lp group admin meta setprefix 90 &c&lADMIN &r' >&3
-          echo 'lp group admin parent add mod' >&3
-          echo 'lp group admin permission set essentials.*' >&3
-          echo 'lp group admin permission set worldedit.*' >&3
-          echo 'lp group admin permission set worldguard.*' >&3
-          echo 'lp group admin permission set coreprotect.*' >&3
-          echo 'lp group admin permission set griefprevention.admin' >&3
-          echo 'lp creategroup mod' >&3
-          echo 'lp group mod meta setprefix 80 &9&lMOD &r' >&3
-          echo 'lp group mod parent add helper' >&3
-          echo 'lp group mod permission set essentials.kick' >&3
-          echo 'lp group mod permission set essentials.ban' >&3
-          echo 'lp group mod permission set essentials.tempban' >&3
-          echo 'lp group mod permission set essentials.mute' >&3
-          echo 'lp group mod permission set essentials.vanish' >&3
-          echo 'lp group mod permission set essentials.tp' >&3
-          echo 'lp group mod permission set essentials.fly' >&3
-          echo 'lp group mod permission set coreprotect.inspect' >&3
-          echo 'lp group mod permission set coreprotect.rollback' >&3
-          echo 'lp creategroup helper' >&3
-          echo 'lp group helper meta setprefix 70 &b&lHELPER &r' >&3
-          echo 'lp group helper parent add default' >&3
-          echo 'lp group helper permission set essentials.kick' >&3
-          echo 'lp group helper permission set essentials.vanish' >&3
-          echo 'lp group helper permission set essentials.tp' >&3
-          echo 'lp group helper permission set coreprotect.inspect' >&3
-          echo 'lp creategroup builder' >&3
-          echo 'lp group builder meta setprefix 60 &e&lBUILDER &r' >&3
-          echo 'lp group builder parent add default' >&3
-          echo 'lp group builder permission set worldedit.*' >&3
-          echo 'lp group builder permission set essentials.fly' >&3
-          echo 'lp group builder permission set essentials.gamemode' >&3
-          echo 'lp group builder permission set essentials.tp' >&3
-          echo 'lp creategroup vip' >&3
-          echo 'lp group vip meta setprefix 50 &a&lVIP &r' >&3
-          echo 'lp group vip parent add default' >&3
-          echo 'lp group vip permission set essentials.fly' >&3
-          echo 'lp group vip permission set essentials.hat' >&3
-          echo 'lp group vip permission set essentials.back' >&3
-          echo 'lp group vip permission set essentials.kit' >&3
-          echo 'lp group default meta setprefix 10 &7PLAYER &r' >&3
-          echo 'lp user TheISDucK_YT parent set owner' >&3
-          echo 'lp user TheISDucK_YT permission set *' >&3
-          echo 'op TheISDucK_YT' >&3
-          sleep 3
-          (
-            seen=0
-            while true; do
-              n=$(grep -c 'TheISDucK_YT joined the game' server.out 2>/dev/null)
-              if [ -z "$n" ]; then n=0; fi
-              if [ "$n" -gt "$seen" ]; then
-                seen=$n
-                echo 'lp user TheISDucK_YT parent set owner' >&3
-                echo 'lp user TheISDucK_YT permission set *' >&3
-                echo 'op TheISDucK_YT' >&3
-              fi
-              sleep 5
-            done
-          ) &
+          python3 tools/grant_owner.py >> grant.log 2>&1 &
           echo "Minecraft server started. Running for 5 hours..."
           sleep 18000
           echo "Stopping server..."
