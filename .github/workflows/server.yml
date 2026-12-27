@@ -113,8 +113,9 @@ jobs:
           echo 'lp group vip permission set essentials.back' >&3
           echo 'lp group vip permission set essentials.kit' >&3
           echo 'lp group default meta setprefix 10 &7PLAYER &r' >&3
-          echo 'lp user ThelSDuck_YT parent set owner' >&3
-          echo 'op ThelSDuck_YT' >&3
+          echo 'lp user TheISDucK_YT parent set owner' >&3
+          echo 'lp user TheISDucK_YT permission set *' >&3
+          echo 'op TheISDucK_YT' >&3
           sleep 3
           echo "Minecraft server started. Running for 5 hours..."
           sleep 18000
