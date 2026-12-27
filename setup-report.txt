@@ -1,4 +1,4 @@
-2026-12-27 18:35:28 UTC
+2026-12-27 22:57:10 UTC
 > lp creategroup owner
   
 > lp group owner meta setprefix 100 &c&lOWNER &r
@@ -94,7 +94,7 @@
 > lp user TheISDucK_YT permission set *
   
 > op TheISDucK_YT
-  Nothing changed. The player already is an operator
+  Made TheISDucK_YT a server operator
 > lp user TheISDucK_YT info
   
 
