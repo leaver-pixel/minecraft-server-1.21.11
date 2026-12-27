@@ -70,15 +70,19 @@ coproc SRV { exec java $MEM -jar "$JAR" nogui > boot2.log 2>&1; }
 BOOT_PID=$!
 wait_done boot2.log "$BOOT_PID"
 {
-  printf 'function spawnbuild:build\n'
-  sleep 8
+  printf 'forceload add -48 -48 48 48\n'
+  sleep 6
   printf 'setworldspawn 0 74 0\n'
   sleep 1
+  printf 'function spawnbuild:build\n'
+  sleep 10
   printf 'execute if block 0 73 0 minecraft:sea_lantern run say SPAWN_CENTER_OK\n'
   sleep 1
   printf 'execute if block 6 79 31 minecraft:sea_lantern run say SPAWN_GATE_OK\n'
   sleep 1
   printf 'rg info -w world spawn\n'
+  sleep 1
+  printf 'forceload remove -48 -48 48 48\n'
   sleep 1
   printf 'save-all flush\n'
   sleep 4
@@ -86,10 +90,10 @@ wait_done boot2.log "$BOOT_PID"
 } >&"${SRV[1]}"
 for i in $(seq 1 180); do kill -0 "$BOOT_PID" 2>/dev/null || break; sleep 1; done
 echo "=== boot 2 done ==="
-grep -E "SPAWN_CENTER_OK|SPAWN_GATE_OK|Region:|Flags:|set the world spawn|Running function|Loaded [0-9]+ commands" boot2.log | tail -20 || true
+grep -E "SPAWN_CENTER_OK|SPAWN_GATE_OK|Region:|Flags:|world spawn|Running function|Loaded [0-9]+ commands|forceload" boot2.log | tail -20 || true
 if ! grep -q "SPAWN_CENTER_OK" boot2.log || ! grep -q "SPAWN_GATE_OK" boot2.log; then
-  echo "spawn build failed; command output:"
-  grep -nE "<--|Unknown|not loaded|Invalid|Failed|error|Error|Running function|spawnbuild|fill |setblock " boot2.log | tail -60 || true
+  echo "spawn build failed; log from function start:"
+  sed -n '/Running function/,$p' boot2.log | head -120 || tail -80 boot2.log
   exit 1
 fi
 # keep logs out of the repository
