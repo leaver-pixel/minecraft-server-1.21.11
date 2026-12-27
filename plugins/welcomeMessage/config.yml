@@ -1,4 +1,4 @@
 # The welcome-message content
 # Supports formatting codes such as &2
 # %player% will be changed into the joining player's name
-welcome-message: "&8[&b&lCRAFT ARABIA&8] &fأهلاً بك &e%player% &7في السيرفر! &aاستمتع باللعب"
+welcome-message: "&8[&b&lCRAFT ARABIA&8] &fWelcome &e%player% &fto the server! &aHave fun!"
